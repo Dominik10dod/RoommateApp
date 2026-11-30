@@ -69,29 +69,6 @@ namespace RoommateApp.Web.Controllers
             return Ok();
         }
 
-        [HttpPost("google-login")]
-        public async Task<ActionResult<UserDto>> GoogleLogin([FromBody] GoogleLoginDto dto)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(dto?.IdToken))
-                {
-                    return BadRequest(new { message = "Hiányzó Google ID Token." });
-                }
-
-                var settings = new GoogleJsonWebSignature.ValidationSettings();
-                var payload = await GoogleJsonWebSignature.ValidateAsync(dto.IdToken, settings);
-
-                var user = await _userService.GetOrCreateGoogleUserAsync(payload.Email, payload.Name);
-                return Ok(user);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Google Auth Hiba a szerveren: {ex.Message}");
-                return BadRequest(new { message = $"Érvénytelen Google token: {ex.Message}" });
-            }
-        }
-
         [HttpDelete("apartment/{apartmentId}/user/{userId}")]
         public async Task<IActionResult> RemoveUserFromApartment(int apartmentId, int userId)
         {

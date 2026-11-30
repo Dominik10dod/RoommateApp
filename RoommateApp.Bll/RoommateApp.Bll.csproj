@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Google.Apis.Auth" Version="1.78.0" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="10.0.15" />
   </ItemGroup>
 
   <ItemGroup>

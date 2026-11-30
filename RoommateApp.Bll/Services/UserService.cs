@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using RoommateApp.Bll.DTOs;
-using RoommateApp.Db;
 using RoommateApp.Db.Context;
 using RoommateApp.Db.Entities;
 
@@ -9,48 +9,54 @@ namespace RoommateApp.Bll.Services
     public class UserService
     {
         private readonly AppDbContext _context;
+        private readonly UserManager<User> _userManager;
 
-        public UserService(AppDbContext context)
+        public UserService(AppDbContext context, UserManager<User> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         public async Task<UserDto?> LoginAsync(LoginDto dto)
         {
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == dto.Email && u.Password == dto.Password);
-
+            var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null) return null;
+
+            var isPasswordValid = await _userManager.CheckPasswordAsync(user, dto.Password);
+            if (!isPasswordValid) return null;
 
             return new UserDto
             {
                 Id = user.Id,
                 Name = user.Name,
-                Email = user.Email
+                Email = user.Email ?? string.Empty
             };
         }
 
-        public async Task<UserDto> RegisterAsync(RegisterDto dto)
+        public async Task<UserDto?> RegisterAsync(RegisterDto dto)
         {
             var user = new User
             {
                 Name = dto.Name,
-                Email = dto.Email,
-                Password = dto.Password
+                UserName = dto.Email,
+                Email = dto.Email
             };
 
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+            var result = await _userManager.CreateAsync(user, dto.Password);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Regisztrációs hiba: {errors}");
+            }
 
             return new UserDto
             {
                 Id = user.Id,
                 Name = user.Name,
-                Email = user.Email
+                Email = user.Email ?? string.Empty
             };
         }
 
-        // Egy adott szoba lakóinak lekérése
         public async Task<List<UserDto>> GetUsersByApartmentAsync(int apartmentId)
         {
             return await _context.UserApartments
@@ -60,7 +66,7 @@ namespace RoommateApp.Bll.Services
                 {
                     Id = ua.User.Id,
                     Name = ua.User.Name,
-                    Email = ua.User.Email,
+                    Email = ua.User.Email ?? string.Empty,
                     IsAdmin = ua.IsAdmin
                 })
                 .ToListAsync();
@@ -78,7 +84,6 @@ namespace RoommateApp.Bll.Services
             return true;
         }
 
-        // A felhasználó szobáinak lekérése
         public async Task<List<ApartmentDto>> GetUserApartmentsAsync(int userId)
         {
             return await _context.UserApartments
@@ -94,7 +99,6 @@ namespace RoommateApp.Bll.Services
                 .ToListAsync();
         }
 
-        // Új szoba létrehozása (a létrehozó Admin lesz ebben a szobában)
         public async Task<ApartmentDto> CreateApartmentForUserAsync(int userId, string roomName)
         {
             var apartment = new Apartment
@@ -112,7 +116,7 @@ namespace RoommateApp.Bll.Services
             {
                 UserId = userId,
                 ApartmentId = apartment.Id,
-                IsAdmin = true // Létrehozó = Admin
+                IsAdmin = true
             };
 
             _context.UserApartments.Add(userApartment);
@@ -128,7 +132,6 @@ namespace RoommateApp.Bll.Services
             };
         }
 
-        // Csatlakozás szobához kód alapján
         public async Task<bool> JoinApartmentByCodeAsync(int userId, string inviteCode)
         {
             var apartment = await _context.Apartments.FirstOrDefaultAsync(a => a.InviteCode == inviteCode);
@@ -148,37 +151,6 @@ namespace RoommateApp.Bll.Services
 
             await _context.SaveChangesAsync();
             return true;
-        }
-
-        public async Task<UserDto> GetOrCreateGoogleUserAsync(string email, string name)
-        {
-            var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-            if (existingUser != null)
-            {
-                return new UserDto
-                {
-                    Id = existingUser.Id,
-                    Name = existingUser.Name,
-                    Email = existingUser.Email
-                };
-            }
-
-            var newUser = new User
-            {
-                Name = string.IsNullOrWhiteSpace(name) ? email.Split('@')[0] : name,
-                Email = email,
-                Password = "GOOGLE_AUTH_EXTERNAL"
-            };
-
-            _context.Users.Add(newUser);
-            await _context.SaveChangesAsync();
-
-            return new UserDto
-            {
-                Id = newUser.Id,
-                Name = newUser.Name,
-                Email = newUser.Email
-            };
         }
     }
 }

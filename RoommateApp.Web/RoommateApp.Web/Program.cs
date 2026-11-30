@@ -33,6 +33,17 @@ builder.Services.AddRazorComponents()
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddIdentityCore<RoommateApp.Db.Entities.User>(options =>
+{
+    options.Password.RequireDigit = true;
+    options.Password.RequiredLength = 6;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.User.RequireUniqueEmail = true;
+})
+.AddRoles<Microsoft.AspNetCore.Identity.IdentityRole<int>>()
+.AddEntityFrameworkStores<AppDbContext>();
+
 // BLL Szolgáltatások
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ChoreService>();
@@ -129,6 +140,7 @@ app.UseRouting();
 app.UseCors("AllowAll");
 
 // E. Autentikáció & Autorizáció & Biztonság
+app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 
