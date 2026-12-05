@@ -14,7 +14,6 @@ namespace RoommateApp.Bll.Services
             _context = context;
         }
 
-        // Adott szoba lekérése ID alapján
         public async Task<ApartmentDto?> GetApartmentByIdAsync(int apartmentId)
         {
             var apt = await _context.Apartments.FindAsync(apartmentId);
@@ -30,7 +29,6 @@ namespace RoommateApp.Bll.Services
             };
         }
 
-        // Adott szoba frissítése ID alapján
         public async Task<ApartmentDto?> UpdateApartmentAsync(ApartmentDto dto)
         {
             var apt = await _context.Apartments.FindAsync(dto.Id);
@@ -91,11 +89,9 @@ namespace RoommateApp.Bll.Services
 
             if (apartment == null) return false;
 
-            // Töröljük a szobához tartozó chore-okat közvetlenül a táblából
             var choresInApartment = _context.Chores.Where(c => c.ApartmentId == id);
             _context.Chores.RemoveRange(choresInApartment);
 
-            // Töröljük a felhasználó-szoba kapcsolatokat és magát a lakást
             _context.UserApartments.RemoveRange(apartment.UserApartments);
             _context.Apartments.Remove(apartment);
 
@@ -105,7 +101,6 @@ namespace RoommateApp.Bll.Services
             return true;
         }
 
-        // Szobához tartozó kategóriák lekérése (alapértelmezett + adatbázisba mentett egyedi kategóriák)
         public async Task<List<CategoryDto>> GetCategoriesByApartmentAsync(int apartmentId)
         {
             var categories = new List<CategoryDto>
@@ -176,7 +171,6 @@ namespace RoommateApp.Bll.Services
             return new CategoryDto { Name = normalized, ColorHex = color };
         }
 
-        // Lejárt időszakhoz tartozó chore-ok automatikus törlése az adatbázisból
         public async Task CleanupExpiredChoresAsync(int? specificApartmentId = null)
         {
             var query = _context.Apartments.AsQueryable();

@@ -28,7 +28,6 @@ builder.Services.AddScoped<ApartmentClient>(sp =>
 
 builder.Services.AddScoped<ApartmentStateService>();
 
-// UsersClient regisztrációja
 builder.Services.AddScoped<UsersClient>(sp =>
 {
     var httpClient = sp.GetRequiredService<HttpClient>();
@@ -39,7 +38,6 @@ builder.Services.AddScoped<UsersClient>(sp =>
     };
 });
 
-// ÚJ: ChoresClient regisztrációja
 builder.Services.AddScoped<ChoresClient>(sp =>
 {
     var httpClient = sp.GetRequiredService<HttpClient>();

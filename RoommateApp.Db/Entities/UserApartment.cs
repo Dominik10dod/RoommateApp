@@ -12,7 +12,6 @@ namespace RoommateApp.Db.Entities
         public int ApartmentId { get; set; }
         public Apartment Apartment { get; set; } = null!;
 
-        // Szobánkénti jogosultság! (Az egyik szobában lehetsz Admin, a másikban Member)
         public bool IsAdmin { get; set; } = false;
     }
 }

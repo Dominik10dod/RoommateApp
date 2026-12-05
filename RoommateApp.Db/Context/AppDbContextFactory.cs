@@ -12,7 +12,6 @@ namespace RoommateApp.Db.Context
         {
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
-            // Ideiglenes localdb kapcsolat a migráció generáláshoz
             optionsBuilder.UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RoommateAppDb;Trusted_Connection=True;MultipleActiveResultSets=true");
 
             return new AppDbContext(optionsBuilder.Options);

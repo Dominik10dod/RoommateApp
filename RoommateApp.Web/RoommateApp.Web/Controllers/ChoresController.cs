@@ -15,7 +15,6 @@ namespace RoommateApp.Web.Controllers
             _choreService = choreService;
         }
 
-        // Adott szoba feladatainak lekérése
         [HttpGet("apartment/{apartmentId}")]
         public async Task<ActionResult<List<ChoreDto>>> GetChoresByApartment(int apartmentId)
         {

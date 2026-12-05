@@ -57,7 +57,6 @@ namespace RoommateApp.Bll.Services
                 .ToListAsync();
         }
 
-        // Elérhető kategóriák dinamikus kigyűjtése az adatbázisból
         public async Task<List<string>> GetCategoriesAsync()
         {
             var defaults = new List<string> { "CLEANING", "MAINTENANCE", "SHOPPING" };
@@ -69,7 +68,6 @@ namespace RoommateApp.Bll.Services
             return defaults.Union(dbCategories).ToList();
         }
 
-        // Új feladat létrehozása az adatbázisban "ToDo" státusszal
         public async Task<ChoreDto> CreateChoreAsync(CreateChoreDto dto)
         {
             var chore = new Chore
@@ -80,7 +78,7 @@ namespace RoommateApp.Bll.Services
                 Status = "ToDo",
                 DueDateText = string.IsNullOrWhiteSpace(dto.DueDateText) ? "Today" : dto.DueDateText,
                 UserId = dto.UserId > 0 ? dto.UserId : 1,
-                ApartmentId = dto.ApartmentId > 0 ? dto.ApartmentId : 1 // Szoba összekötése
+                ApartmentId = dto.ApartmentId > 0 ? dto.ApartmentId : 1 
             };
 
             _context.Chores.Add(chore);
@@ -107,7 +105,6 @@ namespace RoommateApp.Bll.Services
             var chore = await _context.Chores.FindAsync(dto.Id);
             if (chore == null) return false;
 
-            // Adatbázis mezők frissítése
             chore.Status = dto.Status;
             chore.UserId = dto.UserId;
             if (!string.IsNullOrEmpty(dto.DueDateText))

@@ -208,21 +208,17 @@
     private List<UserDto> allUsers = new();
     private List<CategoryItem> roomCategories = new();
 
-    // KPI Metrics
     private double avgChoresPerWeek = 0;
     private int avgPointsPerPerson = 0;
     private double monthlyCompletionRate = 0;
     private string topCategoryName = "None";
 
-    // Weekly Performance Chart Data
     private List<WeekPerformanceModel> weeklyPerformance = new();
     private int maxWeeklyPoints = 1;
 
-    // Category Share Donut Data
     private List<CategoryShareModel> categoryShares = new();
     private string donutGradientCss = "conic-gradient(#e2e8f0 0% 100%)";
 
-    // Hall of Fame Data
     private List<HallOfFameModel> hallOfFameEntries = new();
 
     private readonly string[] roommatePalette = new[]

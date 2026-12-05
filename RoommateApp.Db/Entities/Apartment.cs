@@ -13,7 +13,6 @@ namespace RoommateApp.Db.Entities
         public DateTime? LastResetDate { get; set; }
         public string InviteCode { get; set; } = string.Empty;
 
-        // Szoba lakói
         public ICollection<UserApartment> UserApartments { get; set; } = new List<UserApartment>();
     }
 }

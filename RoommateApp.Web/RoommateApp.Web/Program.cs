@@ -7,11 +7,6 @@ using RoommateApp.Web.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// =========================================================
-// 1. SZOLGÁLTATÁSOK REGISZTRÁLÁSA (Services Container)
-// =========================================================
-
-// CORS Szolgáltatás (Rugalmas Origin beállítással Blazor WASM-hez)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -23,13 +18,11 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Blazor & Radzen UI komponensek
 builder.Services.AddRadzenComponents();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 
-// Adatbázis (EF Core SQL Server)
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -44,13 +37,11 @@ builder.Services.AddIdentityCore<RoommateApp.Db.Entities.User>(options =>
 .AddRoles<Microsoft.AspNetCore.Identity.IdentityRole<int>>()
 .AddEntityFrameworkStores<AppDbContext>();
 
-// BLL Szolgáltatások
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ChoreService>();
 builder.Services.AddScoped<ApartmentService>();
 builder.Services.AddHostedService<RoommateApp.Web.ChoreCleanupBackgroundService>();
 
-// HTTP Kliens & API Kliensek
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<RoommateApp.Web.Client.UsersClient>(sp =>
 {
@@ -61,7 +52,6 @@ builder.Services.AddScoped<RoommateApp.Web.Client.UsersClient>(sp =>
     };
 });
 
-// Web API, OpenAPI (NSwag) és Hibakezelés
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddProblemDetails();
@@ -75,9 +65,6 @@ builder.Services.AddSignalR();
 
 var app = builder.Build();
 
-// =========================================================
-// 2. AUTOMATIKUS ADATBÁZIS HELYREÁLLÍTÁS (Auto-Seed)
-// =========================================================
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -112,11 +99,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// =========================================================
-// 3. MIDDLEWARE PIPELINE (SZIGORÚ SORREND!)
-// =========================================================
-
-// A. Fejlesztői eszközök & Kivételkezelés
 if (app.Environment.IsDevelopment())
 {
     app.UseWebAssemblyDebugging();
@@ -129,25 +111,19 @@ else
     app.UseHsts();
 }
 
-// B. HTTPS és Hálózati átirányítások
 app.UseHttpsRedirection();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
-// C. Utválasztás (Routing)
 app.UseRouting();
 
-// D. CORS (Kizárólag a UseRouting után és a UseAuthorization / MapControllers előtt!)
 app.UseCors("AllowAll");
 
-// E. Autentikáció & Autorizáció & Biztonság
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 
-// F. Statikus fájlok
 app.MapStaticAssets();
 
-// G. Végpontok (Controllers & Blazor App)
 app.MapControllers();
 app.MapHub<ChoreHub>("/chorehub");
 app.MapRazorComponents<App>()

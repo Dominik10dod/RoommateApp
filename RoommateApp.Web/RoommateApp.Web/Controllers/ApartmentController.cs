@@ -16,7 +16,6 @@ namespace RoommateApp.Web.Controllers
             _apartmentService = apartmentService;
         }
 
-        // Szoba lekérése ID alapján
         [HttpGet("{id}")]
         public async Task<ActionResult<ApartmentDto>> GetApartment(int id)
         {
@@ -33,7 +32,6 @@ namespace RoommateApp.Web.Controllers
             return Ok(updated);
         }
 
-        // ÚJ: Szoba törlése ID alapján
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteApartment(int id)
         {

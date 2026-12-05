@@ -35,11 +35,13 @@ namespace RoommateApp.Db.Context
                 new Apartment { Id = 1, Name = "Test Apartment", RewardThreshold = 5000, ResetSchedule = "Weekly", InviteCode = "TEST4B01" }
             );
 
-            // Lakótársak kezdőadatai (Identity mezőkkel kiegészítve)
             modelBuilder.Entity<User>().HasData(
-                new User { Id = 1, Name = "Kovács Péter", UserName = "peter@roommate.hu", NormalizedUserName = "PETER@ROOMMATE.HU", Email = "peter@roommate.hu", NormalizedEmail = "PETER@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-1", ConcurrencyStamp = "SEED-CONCURRENCY-1" },
-                new User { Id = 2, Name = "Tóth Anna", UserName = "anna@roommate.hu", NormalizedUserName = "ANNA@ROOMMATE.HU", Email = "anna@roommate.hu", NormalizedEmail = "ANNA@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-2", ConcurrencyStamp = "SEED-CONCURRENCY-2" },
-                new User { Id = 3, Name = "Szabó Máté", UserName = "mate@roommate.hu", NormalizedUserName = "MATE@ROOMMATE.HU", Email = "mate@roommate.hu", NormalizedEmail = "MATE@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-3", ConcurrencyStamp = "SEED-CONCURRENCY-3" }
+                new User { Id = 1, Name = "Barzaghi Sebastian David", UserName = "szebi@roommate.hu", NormalizedUserName = "SZEBI@ROOMMATE.HU", Email = "szebi@roommate.hu", NormalizedEmail = "SZEBI@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-1", ConcurrencyStamp = "SEED-CONCURRENCY-1" },
+                new User { Id = 2, Name = "Kajtár Máté", UserName = "kajti@roommate.hu", NormalizedUserName = "KAJTI@ROOMMATE.HU", Email = "kajti@roommate.hu", NormalizedEmail = "KAJTI@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-2", ConcurrencyStamp = "SEED-CONCURRENCY-2" },
+                new User { Id = 3, Name = "Papp Ádám", UserName = "pappito@roommate.hu", NormalizedUserName = "PAPPITO@ROOMMATE.HU", Email = "pappito@roommate.hu", NormalizedEmail = "PAPPITO@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-3", ConcurrencyStamp = "SEED-CONCURRENCY-3" },
+                new User { Id = 5, Name = "Bognár Balázs László", UserName = "ujvi@roommate.hu", NormalizedUserName = "UJVI@ROOMMATE.HU", Email = "ujvi@roommate.hu", NormalizedEmail = "UJVI@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-5", ConcurrencyStamp = "SEED-CONCURRENCY-5" },
+                new User { Id = 6, Name = "Fábián Edina", UserName = "dina@roommate.hu", NormalizedUserName = "DINA@ROOMMATE.HU", Email = "dina@roommate.hu", NormalizedEmail = "DINA@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-6", ConcurrencyStamp = "SEED-CONCURRENCY-6" },
+                new User { Id = 7, Name = "Léránt Anna", UserName = "ana@roommate.hu", NormalizedUserName = "ANA@ROOMMATE.HU", Email = "ana@roommate.hu", NormalizedEmail = "ANA@ROOMMATE.HU", SecurityStamp = "SEED-STAMP-7", ConcurrencyStamp = "SEED-CONCURRENCY-7" }
             );
 
             modelBuilder.Entity<Chore>().HasData(
@@ -60,7 +62,10 @@ namespace RoommateApp.Db.Context
             modelBuilder.Entity<UserApartment>().HasData(
                 new UserApartment { UserId = 1, ApartmentId = 1, IsAdmin = true },
                 new UserApartment { UserId = 2, ApartmentId = 1, IsAdmin = false },
-                new UserApartment { UserId = 3, ApartmentId = 1, IsAdmin = false }
+                new UserApartment { UserId = 3, ApartmentId = 1, IsAdmin = false },
+                new UserApartment { UserId = 5, ApartmentId = 1, IsAdmin = false },
+                new UserApartment { UserId = 6, ApartmentId = 1, IsAdmin = false },
+                new UserApartment { UserId = 7, ApartmentId = 1, IsAdmin = false }
             );
         }
     }

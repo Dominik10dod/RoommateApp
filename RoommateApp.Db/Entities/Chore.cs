@@ -9,11 +9,9 @@
         public string Status { get; set; } = string.Empty;
         public string DueDateText { get; set; } = string.Empty;
 
-        // Lakótárs kapcsolat
         public int UserId { get; set; }
         public User? User { get; set; }
 
-        // ÚJ: Szoba kapcsolat (így a feladat az adott szobához tartozik)
         public int ApartmentId { get; set; }
         public Apartment? Apartment { get; set; }
     }

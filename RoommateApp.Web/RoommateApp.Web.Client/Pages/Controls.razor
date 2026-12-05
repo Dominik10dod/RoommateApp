@@ -415,7 +415,6 @@
     private List<ChoreDto> allApartmentChores = new();
     private List<ChoreDto> myHistoryChores = new();
 
-    // Apartment Settings Form
     private string apartmentNameInput = string.Empty;
     private int rewardThresholdInput = 5000;
     private string rewardDescriptionInput = "Friday Pizza Night! 🍕";
@@ -426,7 +425,6 @@
     private bool isSettingsSuccess = true;
     private string inviteCopiedMessage = string.Empty;
 
-    // Create Chore Form & Custom Categories
     private List<CategoryItem> availableCategories = new()
     {
         new() { Name = "CLEANING", ColorHex = "#15803d" },
@@ -455,12 +453,10 @@
     private string createChoreMessage = string.Empty;
     private bool isCreateChoreSuccess = true;
 
-    // Remove User Modal
     private bool showRemoveConfirmModal = false;
     private UserDto? userToRemove;
     private bool isRemovingUser = false;
 
-    // Delete Apartment Modal
     private bool showDeleteApartmentModal = false;
     private bool isDeletingApartment = false;
 
