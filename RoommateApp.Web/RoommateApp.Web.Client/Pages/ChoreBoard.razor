@@ -405,7 +405,7 @@
         {
             if (ApartmentState.Id > 0)
             {
-                await RealtimeSync.JoinApartmentAsync(ApartmentState.Id);
+                await RealtimeSync.JoinApartmentAsync(ApartmentState.Id, UserSession.CurrentUser.Id);
                 await LoadColumnsAsync();
                 await LoadRoomCategoriesAsync();
 
@@ -581,7 +581,6 @@
         }
         await SaveColumnsAsync();
         RefreshBoardAndLeaderboard();
-        await RealtimeSync.NotifyBoardUpdatedAsync(ApartmentState.Id);
     }
 
     private List<ChoreDto> GetChoresForColumn(string columnId)
@@ -649,7 +648,6 @@
                     DueDateText = chore.DueDateText
                 });
                 UserSession.NotifyPointsChanged();
-                await RealtimeSync.NotifyBoardUpdatedAsync(ApartmentState.Id);
             }
             catch (Exception ex)
             {
@@ -791,7 +789,7 @@
                 await ApartmentState.LoadAsync(joinedRoom.Id);
                 showMandatoryRoomModal = false;
                 await CheckUserApartmentsAndLoadAsync();
-                await RealtimeSync.NotifyBoardUpdatedAsync(joinedRoom.Id);
+                
             }
             else
             {

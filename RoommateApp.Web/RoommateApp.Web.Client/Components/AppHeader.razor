@@ -253,7 +253,7 @@
 
             if (ApartmentState.Id > 0)
             {
-                await RealtimeSync.JoinApartmentAsync(ApartmentState.Id);
+                await RealtimeSync.JoinApartmentAsync(ApartmentState.Id, UserSession.CurrentUser.Id);
                 var allChores = await ChoresClient.GetChoresByApartmentAsync(ApartmentState.Id);
                 totalUserPoints = allChores?
                     .Where(c => c.UserId == currentUserId && string.Equals(c.Status, "Done", StringComparison.OrdinalIgnoreCase))
@@ -367,7 +367,6 @@
             {
                 showActionModal = false;
                 await ApartmentState.LoadAsync(joined.Id);
-                await RealtimeSync.NotifyBoardUpdatedAsync(joined.Id);
             }
             else
             {

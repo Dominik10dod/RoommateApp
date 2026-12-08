@@ -100,10 +100,10 @@ namespace RoommateApp.Bll.Services
             };
         }
 
-        public async Task<bool> UpdateChoreStatusAsync(UpdateChoreDto dto)
+        public async Task<int?> UpdateChoreStatusAsync(UpdateChoreDto dto)
         {
             var chore = await _context.Chores.FindAsync(dto.Id);
-            if (chore == null) return false;
+            if (chore == null) return null;
 
             chore.Status = dto.Status;
             chore.UserId = dto.UserId;
@@ -113,7 +113,7 @@ namespace RoommateApp.Bll.Services
             }
 
             await _context.SaveChangesAsync();
-            return true;
+            return chore.ApartmentId;
         }
     }
 }

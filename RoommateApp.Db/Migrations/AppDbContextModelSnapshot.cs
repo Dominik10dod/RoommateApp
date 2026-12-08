@@ -475,96 +475,48 @@ namespace RoommateApp.Db.Migrations
                             Id = 1,
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "SEED-CONCURRENCY-1",
-                            Email = "szebi@roommate.hu",
+                            Email = "peter@roommate.hu",
                             EmailConfirmed = false,
                             LockoutEnabled = false,
-                            Name = "Barzaghi Sebastian David",
-                            NormalizedEmail = "SZEBI@ROOMMATE.HU",
-                            NormalizedUserName = "SZEBI@ROOMMATE.HU",
+                            Name = "Kovács Péter",
+                            NormalizedEmail = "PETER@ROOMMATE.HU",
+                            NormalizedUserName = "PETER@ROOMMATE.HU",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "SEED-STAMP-1",
                             TwoFactorEnabled = false,
-                            UserName = "szebi@roommate.hu"
+                            UserName = "peter@roommate.hu"
                         },
                         new
                         {
                             Id = 2,
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "SEED-CONCURRENCY-2",
-                            Email = "kajti@roommate.hu",
+                            Email = "anna@roommate.hu",
                             EmailConfirmed = false,
                             LockoutEnabled = false,
-                            Name = "Kajtár Máté",
-                            NormalizedEmail = "KAJTI@ROOMMATE.HU",
-                            NormalizedUserName = "KAJTI@ROOMMATE.HU",
+                            Name = "Tóth Anna",
+                            NormalizedEmail = "ANNA@ROOMMATE.HU",
+                            NormalizedUserName = "ANNA@ROOMMATE.HU",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "SEED-STAMP-2",
                             TwoFactorEnabled = false,
-                            UserName = "kajti@roommate.hu"
+                            UserName = "anna@roommate.hu"
                         },
                         new
                         {
                             Id = 3,
                             AccessFailedCount = 0,
                             ConcurrencyStamp = "SEED-CONCURRENCY-3",
-                            Email = "pappito@roommate.hu",
+                            Email = "mate@roommate.hu",
                             EmailConfirmed = false,
                             LockoutEnabled = false,
-                            Name = "Papp Ádám",
-                            NormalizedEmail = "PAPPITO@ROOMMATE.HU",
-                            NormalizedUserName = "PAPPITO@ROOMMATE.HU",
+                            Name = "Szabó Máté",
+                            NormalizedEmail = "MATE@ROOMMATE.HU",
+                            NormalizedUserName = "MATE@ROOMMATE.HU",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "SEED-STAMP-3",
                             TwoFactorEnabled = false,
-                            UserName = "pappito@roommate.hu"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            AccessFailedCount = 0,
-                            ConcurrencyStamp = "SEED-CONCURRENCY-5",
-                            Email = "ujvi@roommate.hu",
-                            EmailConfirmed = false,
-                            LockoutEnabled = false,
-                            Name = "Bognár Balázs László",
-                            NormalizedEmail = "UJVI@ROOMMATE.HU",
-                            NormalizedUserName = "UJVI@ROOMMATE.HU",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "SEED-STAMP-5",
-                            TwoFactorEnabled = false,
-                            UserName = "ujvi@roommate.hu"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            AccessFailedCount = 0,
-                            ConcurrencyStamp = "SEED-CONCURRENCY-6",
-                            Email = "dina@roommate.hu",
-                            EmailConfirmed = false,
-                            LockoutEnabled = false,
-                            Name = "Fábián Edina",
-                            NormalizedEmail = "DINA@ROOMMATE.HU",
-                            NormalizedUserName = "DINA@ROOMMATE.HU",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "SEED-STAMP-6",
-                            TwoFactorEnabled = false,
-                            UserName = "dina@roommate.hu"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            AccessFailedCount = 0,
-                            ConcurrencyStamp = "SEED-CONCURRENCY-7",
-                            Email = "ana@roommate.hu",
-                            EmailConfirmed = false,
-                            LockoutEnabled = false,
-                            Name = "Léránt Anna",
-                            NormalizedEmail = "ANA@ROOMMATE.HU",
-                            NormalizedUserName = "ANA@ROOMMATE.HU",
-                            PhoneNumberConfirmed = false,
-                            SecurityStamp = "SEED-STAMP-7",
-                            TwoFactorEnabled = false,
-                            UserName = "ana@roommate.hu"
+                            UserName = "mate@roommate.hu"
                         });
                 });
 
@@ -590,7 +542,7 @@ namespace RoommateApp.Db.Migrations
                         {
                             UserId = 1,
                             ApartmentId = 1,
-                            IsAdmin = true
+                            IsAdmin = false
                         },
                         new
                         {
@@ -601,24 +553,6 @@ namespace RoommateApp.Db.Migrations
                         new
                         {
                             UserId = 3,
-                            ApartmentId = 1,
-                            IsAdmin = false
-                        },
-                        new
-                        {
-                            UserId = 5,
-                            ApartmentId = 1,
-                            IsAdmin = false
-                        },
-                        new
-                        {
-                            UserId = 6,
-                            ApartmentId = 1,
-                            IsAdmin = false
-                        },
-                        new
-                        {
-                            UserId = 7,
                             ApartmentId = 1,
                             IsAdmin = false
                         });

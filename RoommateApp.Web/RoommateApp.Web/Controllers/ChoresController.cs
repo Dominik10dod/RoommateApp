@@ -1,6 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using RoommateApp.Bll.DTOs;
 using RoommateApp.Bll.Services;
+using RoommateApp.Web.Hubs;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace RoommateApp.Web.Controllers
 {
@@ -9,10 +14,12 @@ namespace RoommateApp.Web.Controllers
     public class ChoresController : ControllerBase
     {
         private readonly ChoreService _choreService;
+        private readonly IHubContext<ChoreHub> _hubContext;
 
-        public ChoresController(ChoreService choreService)
+        public ChoresController(ChoreService choreService, IHubContext<ChoreHub> hubContext)
         {
             _choreService = choreService;
+            _hubContext = hubContext;
         }
 
         [HttpGet("apartment/{apartmentId}")]
@@ -33,6 +40,9 @@ namespace RoommateApp.Web.Controllers
         public async Task<ActionResult<ChoreDto>> CreateChore([FromBody] CreateChoreDto dto)
         {
             var chore = await _choreService.CreateChoreAsync(dto);
+            await _hubContext.Clients
+                .Group($"apartment_{chore.ApartmentId}")
+                .SendAsync("BoardUpdated", chore.ApartmentId);
             return Ok(chore);
         }
 
@@ -41,8 +51,12 @@ namespace RoommateApp.Web.Controllers
         {
             if (id != dto.Id) return BadRequest();
 
-            var success = await _choreService.UpdateChoreStatusAsync(dto);
-            if (!success) return NotFound();
+            var apartmentId = await _choreService.UpdateChoreStatusAsync(dto);
+            if (apartmentId == null) return NotFound();
+
+            await _hubContext.Clients
+                .Group($"apartment_{apartmentId}")
+                .SendAsync("BoardUpdated", apartmentId.Value);
 
             return Ok();
         }

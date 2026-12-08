@@ -649,7 +649,6 @@
             showRemoveConfirmModal = false;
             userToRemove = null;
             StateHasChanged();
-            await RealtimeSync.NotifyBoardUpdatedAsync(ApartmentState.Id);
         }
         catch (Exception ex)
         {
@@ -674,7 +673,6 @@
 
             isSettingsSuccess = true;
             settingsMessage = "Apartment settings saved successfully! Goal & Schedule updated live.";
-            await RealtimeSync.NotifyBoardUpdatedAsync(ApartmentState.Id);
         }
         catch (Exception ex)
         {
@@ -763,7 +761,6 @@
 
             isCreateChoreSuccess = true;
             createChoreMessage = "Chore created and added to the board!";
-            await RealtimeSync.NotifyBoardUpdatedAsync(ApartmentState.Id);
 
             newChoreTitle = string.Empty;
             newChorePoints = 15;

@@ -8,6 +8,7 @@ namespace RoommateApp.Web.Client.Services
         private readonly NavigationManager _navigation;
         private HubConnection? _hubConnection;
         private int _currentApartmentId = 0;
+        private int _currentUserId = 0;
 
         public event Action? OnBoardUpdated;
 
@@ -16,9 +17,9 @@ namespace RoommateApp.Web.Client.Services
             _navigation = navigation;
         }
 
-        public async Task JoinApartmentAsync(int apartmentId)
+        public async Task JoinApartmentAsync(int apartmentId, int userId)
         {
-            if (apartmentId <= 0) return;
+            if (apartmentId <= 0 || userId <= 0) return;
 
             await EnsureConnectedAsync();
 
@@ -29,23 +30,12 @@ namespace RoommateApp.Web.Client.Services
                     await _hubConnection.InvokeAsync("LeaveApartmentGroup", _currentApartmentId);
                 }
 
-                if (_currentApartmentId != apartmentId)
+                if (_currentApartmentId != apartmentId || _currentUserId != userId)
                 {
-                    await _hubConnection.InvokeAsync("JoinApartmentGroup", apartmentId);
+                    await _hubConnection.InvokeAsync("JoinApartmentGroup", apartmentId, userId);
                     _currentApartmentId = apartmentId;
+                    _currentUserId = userId;
                 }
-            }
-        }
-
-        public async Task NotifyBoardUpdatedAsync(int apartmentId)
-        {
-            if (apartmentId <= 0) return;
-
-            await EnsureConnectedAsync();
-
-            if (_hubConnection?.State == HubConnectionState.Connected)
-            {
-                await _hubConnection.InvokeAsync("NotifyBoardUpdated", apartmentId);
             }
         }
 
@@ -68,9 +58,9 @@ namespace RoommateApp.Web.Client.Services
 
                 _hubConnection.Reconnected += async (_) =>
                 {
-                    if (_currentApartmentId > 0 && _hubConnection != null)
+                    if (_currentApartmentId > 0 && _currentUserId > 0 && _hubConnection != null)
                     {
-                        await _hubConnection.InvokeAsync("JoinApartmentGroup", _currentApartmentId);
+                        await _hubConnection.InvokeAsync("JoinApartmentGroup", _currentApartmentId, _currentUserId);
                     }
                 };
             }

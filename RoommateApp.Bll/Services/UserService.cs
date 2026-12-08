@@ -49,6 +49,18 @@ namespace RoommateApp.Bll.Services
                 throw new InvalidOperationException($"Regisztrációs hiba: {errors}");
             }
 
+            var testRoomExists = await _context.Apartments.AnyAsync(a => a.Id == 1);
+            if (testRoomExists)
+            {
+                _context.UserApartments.Add(new UserApartment
+                {
+                    UserId = user.Id,
+                    ApartmentId = 1,
+                    IsAdmin = true
+                });
+                await _context.SaveChangesAsync();
+            }
+
             return new UserDto
             {
                 Id = user.Id,

@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using RoommateApp.Bll.DTOs;
 using RoommateApp.Bll.Services;
+using Microsoft.AspNetCore.SignalR;
+using RoommateApp.Web.Hubs;
 
 namespace RoommateApp.Web.Controllers
 {
@@ -10,10 +12,12 @@ namespace RoommateApp.Web.Controllers
     public class ApartmentController : ControllerBase
     {
         private readonly ApartmentService _apartmentService;
+        private readonly IHubContext<ChoreHub> _hubContext;
 
-        public ApartmentController(ApartmentService apartmentService)
+        public ApartmentController(ApartmentService apartmentService, IHubContext<ChoreHub> hubContext)
         {
             _apartmentService = apartmentService;
+            _hubContext = hubContext;
         }
 
         [HttpGet("{id}")]
@@ -29,6 +33,11 @@ namespace RoommateApp.Web.Controllers
         {
             var updated = await _apartmentService.UpdateApartmentAsync(dto);
             if (updated == null) return NotFound();
+
+            await _hubContext.Clients
+                .Group($"apartment_{dto.Id}")
+                .SendAsync("BoardUpdated", dto.Id);
+
             return Ok(updated);
         }
 
@@ -37,6 +46,11 @@ namespace RoommateApp.Web.Controllers
         {
             var success = await _apartmentService.DeleteApartmentAsync(id);
             if (!success) return NotFound("A megadott szoba nem található.");
+
+            await _hubContext.Clients
+                .Group($"apartment_{id}")
+                .SendAsync("BoardUpdated", id);
+
             return NoContent();
         }
 
@@ -54,6 +68,11 @@ namespace RoommateApp.Web.Controllers
                 return BadRequest("A kategória neve nem lehet üres.");
 
             var saved = await _apartmentService.AddCategoryToApartmentAsync(id, dto);
+
+            await _hubContext.Clients
+                .Group($"apartment_{id}")
+                .SendAsync("BoardUpdated", id);
+
             return Ok(saved);
         }
     }
