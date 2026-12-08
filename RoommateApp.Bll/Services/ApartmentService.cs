@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using RoommateApp.Bll.DTOs;
 using RoommateApp.Db.Context;
 using RoommateApp.Db.Entities;
@@ -14,19 +15,25 @@ namespace RoommateApp.Bll.Services
             _context = context;
         }
 
+        private static ApartmentDto MapToDto(Apartment apt) => new()
+        {
+            Id = apt.Id,
+            Name = apt.Name,
+            RewardThreshold = apt.RewardThreshold,
+            RewardDescription = string.IsNullOrWhiteSpace(apt.RewardDescription) ? "Friday Pizza Night! 🍕" : apt.RewardDescription,
+            CustomColumns = string.IsNullOrWhiteSpace(apt.CustomColumnsJson)
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(apt.CustomColumnsJson) ?? new List<string>(),
+            ResetSchedule = apt.ResetSchedule,
+            InviteCode = apt.InviteCode
+        };
+
         public async Task<ApartmentDto?> GetApartmentByIdAsync(int apartmentId)
         {
             var apt = await _context.Apartments.FindAsync(apartmentId);
             if (apt == null) return null;
 
-            return new ApartmentDto
-            {
-                Id = apt.Id,
-                Name = apt.Name,
-                RewardThreshold = apt.RewardThreshold,
-                ResetSchedule = apt.ResetSchedule,
-                InviteCode = apt.InviteCode
-            };
+            return MapToDto(apt);
         }
 
         public async Task<ApartmentDto?> UpdateApartmentAsync(ApartmentDto dto)
@@ -36,6 +43,10 @@ namespace RoommateApp.Bll.Services
 
             apt.Name = dto.Name;
             apt.RewardThreshold = dto.RewardThreshold;
+            apt.RewardDescription = string.IsNullOrWhiteSpace(dto.RewardDescription)
+                ? "Friday Pizza Night! 🍕"
+                : dto.RewardDescription;
+
             if (apt.ResetSchedule != dto.ResetSchedule || apt.LastResetDate == null)
             {
                 apt.LastResetDate = DateTime.UtcNow;
@@ -43,15 +54,37 @@ namespace RoommateApp.Bll.Services
             apt.ResetSchedule = dto.ResetSchedule;
 
             await _context.SaveChangesAsync();
+            return MapToDto(apt);
+        }
 
-            return new ApartmentDto
+        public async Task<bool> UpdateCustomColumnsAsync(int apartmentId, List<string> customColumns)
+        {
+            var apartment = await _context.Apartments.FindAsync(apartmentId);
+            if (apartment == null) return false;
+
+            var oldColumns = string.IsNullOrWhiteSpace(apartment.CustomColumnsJson)
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(apartment.CustomColumnsJson) ?? new List<string>();
+
+            var oldIds = oldColumns.Select(c => c.Split('|')[0]).ToList();
+            var newIds = customColumns.Select(c => c.Split('|')[0]).ToList();
+
+            var removedColumns = oldIds.Except(newIds, StringComparer.OrdinalIgnoreCase).ToList();
+            if (removedColumns.Any())
             {
-                Id = apt.Id,
-                Name = apt.Name,
-                RewardThreshold = apt.RewardThreshold,
-                ResetSchedule = apt.ResetSchedule,
-                InviteCode = apt.InviteCode
-            };
+                var orphanedChores = await _context.Chores
+                    .Where(c => c.ApartmentId == apartmentId && removedColumns.Contains(c.Status))
+                    .ToListAsync();
+
+                foreach (var chore in orphanedChores)
+                {
+                    chore.Status = "ToDo";
+                }
+            }
+
+            apartment.CustomColumnsJson = JsonSerializer.Serialize(customColumns);
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<ApartmentDto> GetApartmentAsync()
@@ -63,6 +96,8 @@ namespace RoommateApp.Bll.Services
                 {
                     Name = "Budapesti Lakás",
                     RewardThreshold = 5000,
+                    RewardDescription = "Friday Pizza Night! 🍕",
+                    CustomColumnsJson = "[]",
                     ResetSchedule = "Weekly",
                     LastResetDate = DateTime.UtcNow,
                     InviteCode = "APT4B-8X92"
@@ -71,14 +106,7 @@ namespace RoommateApp.Bll.Services
                 await _context.SaveChangesAsync();
             }
 
-            return new ApartmentDto
-            {
-                Id = apt.Id,
-                Name = apt.Name,
-                RewardThreshold = apt.RewardThreshold,
-                ResetSchedule = apt.ResetSchedule,
-                InviteCode = apt.InviteCode
-            };
+            return MapToDto(apt);
         }
 
         public async Task<bool> DeleteApartmentAsync(int id)

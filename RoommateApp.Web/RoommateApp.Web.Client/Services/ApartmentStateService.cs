@@ -1,27 +1,25 @@
-﻿using Microsoft.JSInterop;
-using RoommateApp.Web.Client;
+﻿using RoommateApp.Web.Client;
 
 namespace RoommateApp.Web.Client.Services
 {
     public class ApartmentStateService
     {
         private readonly ApartmentClient _apartmentClient;
-        private readonly IJSRuntime _js;
 
         public int Id { get; private set; }
         public string ApartmentName { get; set; } = "No room selected";
         public string Name => ApartmentName;
         public int RewardThreshold { get; set; } = 5000;
         public string RewardDescription { get; set; } = "Friday Pizza Night! 🍕";
+        public List<string> CustomColumns { get; set; } = new();
         public string ResetSchedule { get; set; } = "Sunday 12:00 AM";
         public string InviteCode { get; private set; } = string.Empty;
 
         public event Action? OnChange;
 
-        public ApartmentStateService(ApartmentClient apartmentClient, IJSRuntime js)
+        public ApartmentStateService(ApartmentClient apartmentClient)
         {
             _apartmentClient = apartmentClient;
-            _js = js;
         }
 
         public async Task LoadAsync(int? targetApartmentId = null)
@@ -36,11 +34,15 @@ namespace RoommateApp.Web.Client.Services
                     Id = apt.Id;
                     ApartmentName = apt.Name;
                     RewardThreshold = apt.RewardThreshold;
-                    ResetSchedule = string.IsNullOrWhiteSpace(apt.ResetSchedule) ? "Sunday 12:00 AM" : apt.ResetSchedule;
+                    RewardDescription = string.IsNullOrWhiteSpace(apt.RewardDescription)
+                        ? "Friday Pizza Night! 🍕"
+                        : apt.RewardDescription;
+                    CustomColumns = apt.CustomColumns?.ToList() ?? new List<string>();
+                    ResetSchedule = string.IsNullOrWhiteSpace(apt.ResetSchedule)
+                        ? "Sunday 12:00 AM"
+                        : apt.ResetSchedule;
                     InviteCode = apt.InviteCode ?? string.Empty;
                 }
-
-                await LoadLocalSettingsAsync(idToLoad);
             }
             catch (Exception ex)
             {
@@ -66,6 +68,8 @@ namespace RoommateApp.Web.Client.Services
                     Id = Id,
                     Name = name,
                     RewardThreshold = threshold,
+                    RewardDescription = rewardDesc,
+                    CustomColumns = CustomColumns,
                     ResetSchedule = schedule,
                     InviteCode = InviteCode
                 });
@@ -74,10 +78,10 @@ namespace RoommateApp.Web.Client.Services
                 {
                     ApartmentName = updated.Name;
                     RewardThreshold = updated.RewardThreshold;
+                    RewardDescription = updated.RewardDescription;
+                    CustomColumns = updated.CustomColumns?.ToList() ?? new List<string>();
                     ResetSchedule = updated.ResetSchedule;
                 }
-
-                await SaveLocalSettingsAsync(Id);
             }
             catch (Exception ex)
             {
@@ -89,7 +93,25 @@ namespace RoommateApp.Web.Client.Services
             }
         }
 
-        
+        public async Task SaveCustomColumnsAsync(List<string> customColumns)
+        {
+            if (Id <= 0) return;
+
+            try
+            {
+                CustomColumns = customColumns.ToList();
+                await _apartmentClient.UpdateColumnsAsync(Id, CustomColumns);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error saving custom columns: {ex.Message}");
+            }
+            finally
+            {
+                NotifyStateChanged();
+            }
+        }
+
         public async Task DeleteApartmentAsync()
         {
             if (Id <= 0) return;
@@ -97,66 +119,13 @@ namespace RoommateApp.Web.Client.Services
             int currentId = Id;
             try
             {
-                var httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7042/") };
-                await httpClient.DeleteAsync($"api/Apartment/{currentId}");
+                await _apartmentClient.DeleteApartmentAsync(currentId);
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error deleting apartment from server: {ex.Message}");
                 throw;
             }
-            finally
-            {
-                try
-                {
-                    await _js.InvokeVoidAsync("localStorage.removeItem", $"choreboard_apt_extra_{currentId}");
-                    await _js.InvokeVoidAsync("localStorage.removeItem", $"choreboard_columns_{currentId}");
-                }
-                catch { }
-            }
-        }
-
-        private async Task SaveLocalSettingsAsync(int aptId)
-        {
-            if (aptId <= 0) return;
-            try
-            {
-                var settings = new
-                {
-                    RewardDescription,
-                    RewardThreshold,
-                    ResetSchedule
-                };
-                var json = System.Text.Json.JsonSerializer.Serialize(settings);
-                await _js.InvokeVoidAsync("localStorage.setItem", $"choreboard_apt_extra_{aptId}", json);
-            }
-            catch { }
-        }
-
-        private async Task LoadLocalSettingsAsync(int aptId)
-        {
-            if (aptId <= 0) return;
-            try
-            {
-                var json = await _js.InvokeAsync<string>("localStorage.getItem", $"choreboard_apt_extra_{aptId}");
-                if (!string.IsNullOrWhiteSpace(json))
-                {
-                    using var doc = System.Text.Json.JsonDocument.Parse(json);
-                    if (doc.RootElement.TryGetProperty("RewardDescription", out var descElem))
-                    {
-                        RewardDescription = descElem.GetString() ?? RewardDescription;
-                    }
-                    if (doc.RootElement.TryGetProperty("RewardThreshold", out var threshElem))
-                    {
-                        if (threshElem.TryGetInt32(out var tVal)) RewardThreshold = tVal;
-                    }
-                    if (doc.RootElement.TryGetProperty("ResetSchedule", out var schedElem))
-                    {
-                        ResetSchedule = schedElem.GetString() ?? ResetSchedule;
-                    }
-                }
-            }
-            catch { }
         }
 
         public void Reset()
@@ -165,6 +134,7 @@ namespace RoommateApp.Web.Client.Services
             ApartmentName = "No room selected";
             RewardThreshold = 5000;
             RewardDescription = "Friday Pizza Night! 🍕";
+            CustomColumns = new List<string>();
             ResetSchedule = "Sunday 12:00 AM";
             InviteCode = string.Empty;
             NotifyStateChanged();

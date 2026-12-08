@@ -365,6 +365,63 @@ namespace RoommateApp.Web.Client
             var result = System.Convert.ToString(value, cultureInfo);
             return result == null ? "" : result;
         }
+
+        public virtual async System.Threading.Tasks.Task UpdateColumnsAsync(int id, System.Collections.Generic.IEnumerable<string> body, System.Threading.CancellationToken cancellationToken = default)
+        {
+            var urlBuilder_ = new System.Text.StringBuilder();
+            urlBuilder_.Append("api/Apartment/").Append(System.Uri.EscapeDataString(System.Convert.ToString(id, System.Globalization.CultureInfo.InvariantCulture))).Append("/columns");
+
+            var client_ = _httpClient;
+            using (var request_ = new System.Net.Http.HttpRequestMessage())
+            {
+                var json_ = System.Text.Json.JsonSerializer.Serialize(body);
+                var content_ = new System.Net.Http.StringContent(json_, System.Text.Encoding.UTF8, "application/json");
+                request_.Content = content_;
+                request_.Method = new System.Net.Http.HttpMethod("PUT");
+                request_.RequestUri = new System.Uri(urlBuilder_.ToString(), System.UriKind.RelativeOrAbsolute);
+
+                var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    if ((int)response_.StatusCode != 200 && (int)response_.StatusCode != 204)
+                    {
+                        var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
+                        throw new ApiException("Unexpected HTTP status code", (int)response_.StatusCode, responseData_, null, null);
+                    }
+                }
+                finally
+                {
+                    response_.Dispose();
+                }
+            }
+        }
+
+        public virtual async System.Threading.Tasks.Task DeleteApartmentAsync(int id, System.Threading.CancellationToken cancellationToken = default)
+        {
+            var urlBuilder_ = new System.Text.StringBuilder();
+            urlBuilder_.Append("api/Apartment/").Append(System.Uri.EscapeDataString(System.Convert.ToString(id, System.Globalization.CultureInfo.InvariantCulture)));
+
+            var client_ = _httpClient;
+            using (var request_ = new System.Net.Http.HttpRequestMessage())
+            {
+                request_.Method = new System.Net.Http.HttpMethod("DELETE");
+                request_.RequestUri = new System.Uri(urlBuilder_.ToString(), System.UriKind.RelativeOrAbsolute);
+
+                var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    if ((int)response_.StatusCode != 200 && (int)response_.StatusCode != 204)
+                    {
+                        var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
+                        throw new ApiException("Unexpected HTTP status code", (int)response_.StatusCode, responseData_, null, null);
+                    }
+                }
+                finally
+                {
+                    response_.Dispose();
+                }
+            }
+        }
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NSwag", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -1731,6 +1788,12 @@ namespace RoommateApp.Web.Client
 
         [Newtonsoft.Json.JsonProperty("rewardThreshold", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public int RewardThreshold { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("rewardDescription", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string RewardDescription { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("customColumns", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<string> CustomColumns { get; set; }
 
         [Newtonsoft.Json.JsonProperty("resetSchedule", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string ResetSchedule { get; set; }

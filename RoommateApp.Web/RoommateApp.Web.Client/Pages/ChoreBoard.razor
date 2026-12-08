@@ -259,6 +259,7 @@
 
 @code {
     private bool isLoading = true;
+    private int _loadedApartmentId = 0;
     private bool isPanelHidden = false;
     private bool isHighlightMyChores = false;
     private string activeMobileColumnId = "ToDo";
@@ -405,8 +406,9 @@
         {
             if (ApartmentState.Id > 0)
             {
-                await RealtimeSync.JoinApartmentAsync(ApartmentState.Id, UserSession.CurrentUser.Id);
-                await LoadColumnsAsync();
+                _loadedApartmentId = ApartmentState.Id;
+                await RealtimeSync.JoinApartmentAsync(ApartmentState.Id, UserSession.CurrentUser!.Id);
+                LoadColumnsFromState();
                 await LoadRoomCategoriesAsync();
 
                 var chores = await ChoresClient.GetChoresByApartmentAsync(ApartmentState.Id);
@@ -425,6 +427,7 @@
         finally
         {
             isLoading = false;
+            await InvokeAsync(StateHasChanged);
         }
     }
 
@@ -433,7 +436,10 @@
         if (ApartmentState.Id <= 0) return;
         try
         {
+            await ApartmentState.LoadAsync(ApartmentState.Id);
+            LoadColumnsFromState();
             await LoadRoomCategoriesAsync();
+
             var chores = await ChoresClient.GetChoresByApartmentAsync(ApartmentState.Id);
             var users = await UsersClient.GetUsersByApartmentAsync(ApartmentState.Id);
 
@@ -454,8 +460,11 @@
         if (ApartmentState.Id <= 0) return;
         try
         {
-            var json = System.Text.Json.JsonSerializer.Serialize(boardColumns);
-            await JS.InvokeVoidAsync("localStorage.setItem", $"choreboard_columns_{ApartmentState.Id}", json);
+            var serializedCols = boardColumns
+                .Select(c => $"{c.Id}|{c.Title}")
+                .ToList();
+
+            await ApartmentState.SaveCustomColumnsAsync(serializedCols);
         }
         catch (Exception ex)
         {
@@ -463,45 +472,44 @@
         }
     }
 
-    private async Task LoadColumnsAsync()
+    private void LoadColumnsFromState()
     {
-        if (ApartmentState.Id <= 0) return;
-        try
+        if (ApartmentState.CustomColumns != null && ApartmentState.CustomColumns.Any())
         {
-            var json = await JS.InvokeAsync<string>("localStorage.getItem", $"choreboard_columns_{ApartmentState.Id}");
-            if (!string.IsNullOrWhiteSpace(json))
+            var loaded = new List<BoardColumn>();
+            foreach (var entry in ApartmentState.CustomColumns)
             {
-                var saved = System.Text.Json.JsonSerializer.Deserialize<List<BoardColumn>>(json);
-                if (saved != null && saved.Any())
+                var parts = entry.Split('|', 2);
+                if (parts.Length == 2 && !string.IsNullOrWhiteSpace(parts[0]))
                 {
-                    foreach (var c in saved)
+                    bool builtIn = parts[0] == "ToDo" || parts[0] == "InProgress" || parts[0] == "Done";
+                    loaded.Add(new BoardColumn
                     {
-                        c.IsEditing = false;
-                        if (c.Id == "ToDo" || c.Id == "InProgress" || c.Id == "Done")
-                        {
-                            c.IsBuiltIn = true;
-                        }
-                    }
-                    boardColumns = saved;
-                    if (!boardColumns.Any(c => c.Id == activeMobileColumnId))
-                    {
-                        activeMobileColumnId = boardColumns.First().Id;
-                    }
-                    return;
+                        Id = parts[0],
+                        Title = parts[1],
+                        IsBuiltIn = builtIn,
+                        IsEditing = false
+                    });
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error loading columns: {ex.Message}");
+
+            if (loaded.Any())
+            {
+                boardColumns = loaded;
+                if (!boardColumns.Any(c => c.Id == activeMobileColumnId))
+                {
+                    activeMobileColumnId = boardColumns.First().Id;
+                }
+                return;
+            }
         }
 
         boardColumns = new List<BoardColumn>
-        {
-            new BoardColumn { Id = "ToDo", Title = "To Do", IsBuiltIn = true },
-            new BoardColumn { Id = "InProgress", Title = "In Progress", IsBuiltIn = true },
-            new BoardColumn { Id = "Done", Title = "Done", IsBuiltIn = true }
-        };
+    {
+        new BoardColumn { Id = "ToDo", Title = "To Do", IsBuiltIn = true },
+        new BoardColumn { Id = "InProgress", Title = "In Progress", IsBuiltIn = true },
+        new BoardColumn { Id = "Done", Title = "Done", IsBuiltIn = true }
+    };
         activeMobileColumnId = "ToDo";
     }
 
@@ -513,8 +521,12 @@
 
     private async void OnApartmentChanged()
     {
-        await LoadBoardDataAsync();
-        await InvokeAsync(StateHasChanged);
+        if (_loadedApartmentId != ApartmentState.Id)
+        {
+            isLoading = true;
+            await InvokeAsync(StateHasChanged);
+            await LoadBoardDataAsync();
+        }
     }
 
     public void Dispose()

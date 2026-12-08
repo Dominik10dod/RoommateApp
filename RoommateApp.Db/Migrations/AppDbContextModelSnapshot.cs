@@ -163,6 +163,10 @@ namespace RoommateApp.Db.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CustomColumnsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("InviteCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -178,6 +182,10 @@ namespace RoommateApp.Db.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RewardDescription")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("RewardThreshold")
                         .HasColumnType("int");
 
@@ -189,9 +197,11 @@ namespace RoommateApp.Db.Migrations
                         new
                         {
                             Id = 1,
+                            CustomColumnsJson = "[]",
                             InviteCode = "TEST4B01",
                             Name = "Test Apartment",
                             ResetSchedule = "Weekly",
+                            RewardDescription = "Friday Pizza Night! 🍕",
                             RewardThreshold = 5000
                         });
                 });
@@ -291,7 +301,7 @@ namespace RoommateApp.Db.Migrations
                             Id = 3,
                             ApartmentId = 1,
                             Category = "SHOPPING",
-                            DueDateText = "Oct 24",
+                            DueDateText = "Dec 24",
                             Points = 10,
                             Status = "ToDo",
                             Title = "Buy groceries (milk, eggs, fruit)",
@@ -302,7 +312,7 @@ namespace RoommateApp.Db.Migrations
                             Id = 4,
                             ApartmentId = 1,
                             Category = "CLEANING",
-                            DueDateText = "Oct 25",
+                            DueDateText = "Dec 25",
                             Points = 5,
                             Status = "ToDo",
                             Title = "Wipe down all kitchen counters",
@@ -313,7 +323,7 @@ namespace RoommateApp.Db.Migrations
                             Id = 5,
                             ApartmentId = 1,
                             Category = "CLEANING",
-                            DueDateText = "Oct 26",
+                            DueDateText = "Dec 26",
                             Points = 5,
                             Status = "ToDo",
                             Title = "Dust bookshelves and tv stand",
@@ -346,7 +356,7 @@ namespace RoommateApp.Db.Migrations
                             Id = 8,
                             ApartmentId = 1,
                             Category = "SHOPPING",
-                            DueDateText = "Oct 24",
+                            DueDateText = "Dec 24",
                             Points = 10,
                             Status = "InProgress",
                             Title = "Pick up toilet paper and laundry soap",
@@ -357,7 +367,7 @@ namespace RoommateApp.Db.Migrations
                             Id = 9,
                             ApartmentId = 1,
                             Category = "CLEANING",
-                            DueDateText = "Done · Oct 21",
+                            DueDateText = "Done · Dec 21",
                             Points = 10,
                             Status = "Done",
                             Title = "Take out trash & recycling bins",
@@ -368,7 +378,7 @@ namespace RoommateApp.Db.Migrations
                             Id = 10,
                             ApartmentId = 1,
                             Category = "CLEANING",
-                            DueDateText = "Done · Oct 22",
+                            DueDateText = "Done · Dec 22",
                             Points = 15,
                             Status = "Done",
                             Title = "Mop the kitchen tile floors",
@@ -379,7 +389,7 @@ namespace RoommateApp.Db.Migrations
                             Id = 11,
                             ApartmentId = 1,
                             Category = "SHOPPING",
-                            DueDateText = "Done · Oct 22",
+                            DueDateText = "Done · Dec 22",
                             Points = 5,
                             Status = "Done",
                             Title = "Restock dish soap and hand sanitizer",
@@ -390,7 +400,7 @@ namespace RoommateApp.Db.Migrations
                             Id = 12,
                             ApartmentId = 1,
                             Category = "MAINTENANCE",
-                            DueDateText = "Done · Oct 23",
+                            DueDateText = "Done · Dec 23",
                             Points = 15,
                             Status = "Done",
                             Title = "Tighten loose kitchen cabinet hinge",

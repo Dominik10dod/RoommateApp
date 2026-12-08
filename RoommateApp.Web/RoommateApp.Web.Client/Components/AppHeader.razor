@@ -284,12 +284,13 @@
         isDropdownOpen = false;
         if (apartmentId == ApartmentState.Id) return;
 
-        await ApartmentState.LoadAsync(apartmentId);
         int userId = UserSession.CurrentUser?.Id ?? 0;
         if (userId > 0)
         {
             await JS.InvokeVoidAsync("localStorage.setItem", $"choreboard_selected_apartment_{userId}", apartmentId.ToString());
         }
+
+        await ApartmentState.LoadAsync(apartmentId);
     }
 
     private void OpenCreateModal()
@@ -331,8 +332,10 @@
             var created = await UsersClient.CreateApartmentAsync(userId, newRoomName.Trim());
             if (created != null)
             {
+                await JS.InvokeVoidAsync("localStorage.setItem", $"choreboard_selected_apartment_{userId}", created.Id.ToString());
                 showActionModal = false;
                 await ApartmentState.LoadAsync(created.Id);
+                Navigation.NavigateTo("/");
             }
         }
         catch (Exception ex)
@@ -359,14 +362,20 @@
         try
         {
             int userId = UserSession.CurrentUser?.Id ?? 1;
-            await UsersClient.JoinApartmentAsync(userId, joinInviteCode.Trim().ToUpper());
+            var code = joinInviteCode.Trim().ToUpperInvariant();
+
+            await UsersClient.JoinApartmentAsync(userId, code);
             var rooms = await UsersClient.GetUserApartmentsAsync(userId);
-            var joined = rooms?.FirstOrDefault(r => r.InviteCode == joinInviteCode.Trim().ToUpper()) ?? rooms?.LastOrDefault();
+            var joined = rooms?.FirstOrDefault(r =>
+                string.Equals(r.InviteCode, code, StringComparison.OrdinalIgnoreCase))
+                ?? rooms?.LastOrDefault();
 
             if (joined != null)
             {
+                await JS.InvokeVoidAsync("localStorage.setItem", $"choreboard_selected_apartment_{userId}", joined.Id.ToString());
                 showActionModal = false;
                 await ApartmentState.LoadAsync(joined.Id);
+                Navigation.NavigateTo("/");
             }
             else
             {

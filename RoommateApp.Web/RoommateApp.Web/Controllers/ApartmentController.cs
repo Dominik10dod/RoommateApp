@@ -75,5 +75,18 @@ namespace RoommateApp.Web.Controllers
 
             return Ok(saved);
         }
+
+        [HttpPut("{id}/columns")]
+        public async Task<IActionResult> UpdateColumns(int id, [FromBody] List<string> columns)
+        {
+            var success = await _apartmentService.UpdateCustomColumnsAsync(id, columns);
+            if (!success) return NotFound();
+
+            await _hubContext.Clients
+                .Group($"apartment_{id}")
+                .SendAsync("BoardUpdated", id);
+
+            return NoContent();
+        }
     }
 }

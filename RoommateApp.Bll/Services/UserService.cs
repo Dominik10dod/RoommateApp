@@ -105,6 +105,7 @@ namespace RoommateApp.Bll.Services
                     Id = ua.Apartment.Id,
                     Name = ua.Apartment.Name,
                     RewardThreshold = ua.Apartment.RewardThreshold,
+                    RewardDescription = ua.Apartment.RewardDescription,
                     ResetSchedule = ua.Apartment.ResetSchedule,
                     InviteCode = ua.Apartment.InviteCode
                 })
@@ -139,6 +140,7 @@ namespace RoommateApp.Bll.Services
                 Id = apartment.Id,
                 Name = apartment.Name,
                 RewardThreshold = apartment.RewardThreshold,
+                RewardDescription = apartment.RewardDescription,
                 ResetSchedule = apartment.ResetSchedule,
                 InviteCode = apartment.InviteCode
             };
